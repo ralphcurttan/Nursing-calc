@@ -24,29 +24,79 @@ export function calculateSchoolPoints(
     case 'stanislaus':
       totalPoints += calculateStanislausPoints(algorithm, academicData, experienceData, breakdown);
       break;
+    case 'sanmarcos':
+      totalPoints += calculateSanMarcosPoints(algorithm, academicData, experienceData, breakdown);
+      break;
+    case 'fullerton':
+      totalPoints += calculateFullertonPoints(algorithm, academicData, experienceData, breakdown);
+      break;
+    case 'sandiego':
+      totalPoints += calculateSanDiegoPoints(algorithm, academicData, experienceData, breakdown);
+      break;
+    case 'sonoma':
+      totalPoints += calculateSonomaPoints(algorithm, academicData, experienceData, breakdown);
+      break;
+    case 'longbeach':
+      totalPoints += calculateLongBeachPoints(algorithm, academicData, experienceData, breakdown);
+      break;
     default:
       totalPoints += calculateGenericPoints(algorithm, academicData, experienceData, breakdown);
   }
 
   const percentage = (totalPoints / school.maxPoints) * 100;
   
-  // Determine competitive status
+  // Determine competitive status based on school-specific thresholds
   let competitiveStatus: "highly_competitive" | "competitive" | "good_chance" | "below_threshold";
-  if (school.code === 'chico') {
-    if (totalPoints >= 85) competitiveStatus = "highly_competitive";
-    else if (totalPoints >= 80) competitiveStatus = "competitive";
-    else if (totalPoints >= 70) competitiveStatus = "good_chance";
-    else competitiveStatus = "below_threshold";
-  } else if (school.code === 'sacramento') {
-    if (totalPoints >= 75) competitiveStatus = "highly_competitive";
-    else if (totalPoints >= 71) competitiveStatus = "competitive";
-    else if (totalPoints >= 68) competitiveStatus = "good_chance";
-    else competitiveStatus = "below_threshold";
-  } else {
-    if (percentage >= 85) competitiveStatus = "highly_competitive";
-    else if (percentage >= 75) competitiveStatus = "competitive";
-    else if (percentage >= 65) competitiveStatus = "good_chance";
-    else competitiveStatus = "below_threshold";
+  
+  switch (school.code) {
+    case 'chico':
+      if (totalPoints >= 85) competitiveStatus = "highly_competitive";
+      else if (totalPoints >= 80) competitiveStatus = "competitive";
+      else if (totalPoints >= 70) competitiveStatus = "good_chance";
+      else competitiveStatus = "below_threshold";
+      break;
+    case 'sacramento':
+      if (totalPoints >= 75) competitiveStatus = "highly_competitive";
+      else if (totalPoints >= 71) competitiveStatus = "competitive";
+      else if (totalPoints >= 68) competitiveStatus = "good_chance";
+      else competitiveStatus = "below_threshold";
+      break;
+    case 'sanmarcos':
+      if (totalPoints >= 110) competitiveStatus = "highly_competitive";
+      else if (totalPoints >= 100) competitiveStatus = "competitive";
+      else if (totalPoints >= 85) competitiveStatus = "good_chance";
+      else competitiveStatus = "below_threshold";
+      break;
+    case 'longbeach':
+      if (totalPoints >= 110) competitiveStatus = "highly_competitive";
+      else if (totalPoints >= 105) competitiveStatus = "competitive";
+      else if (totalPoints >= 95) competitiveStatus = "good_chance";
+      else competitiveStatus = "below_threshold";
+      break;
+    case 'fullerton':
+      if (totalPoints >= 100) competitiveStatus = "highly_competitive";
+      else if (totalPoints >= 95) competitiveStatus = "competitive";
+      else if (totalPoints >= 85) competitiveStatus = "good_chance";
+      else competitiveStatus = "below_threshold";
+      break;
+    case 'sandiego':
+      if (totalPoints >= 105) competitiveStatus = "highly_competitive";
+      else if (totalPoints >= 100) competitiveStatus = "competitive";
+      else if (totalPoints >= 90) competitiveStatus = "good_chance";
+      else competitiveStatus = "below_threshold";
+      break;
+    case 'sonoma':
+      if (totalPoints >= 90) competitiveStatus = "highly_competitive";
+      else if (totalPoints >= 85) competitiveStatus = "competitive";
+      else if (totalPoints >= 75) competitiveStatus = "good_chance";
+      else competitiveStatus = "below_threshold";
+      break;
+    default:
+      // Use percentage-based for other schools
+      if (percentage >= 85) competitiveStatus = "highly_competitive";
+      else if (percentage >= 75) competitiveStatus = "competitive";
+      else if (percentage >= 65) competitiveStatus = "good_chance";
+      else competitiveStatus = "below_threshold";
   }
 
   return {
@@ -151,7 +201,7 @@ function calculateChicoPoints(algorithm: any, academic: AcademicData, experience
 
   // Language Skills (3 points max)
   let langPoints = 0;
-  if (experience.languageSkills?.proficiency && experience.languageSkills.proficiency !== '') {
+  if (experience.languageSkills?.proficiency && experience.languageSkills.proficiency) {
     const levels = algorithm.languageSkills.levels;
     langPoints = levels[experience.languageSkills.proficiency] || 0;
   }
@@ -196,7 +246,7 @@ function calculateSacramentoPoints(algorithm: any, academic: AcademicData, exper
 
   // Bilingual Skills (5 points max)
   let bilingualPoints = 0;
-  if (experience.languageSkills?.language && experience.languageSkills.language !== '') {
+  if (experience.languageSkills?.language && experience.languageSkills.language) {
     bilingualPoints = 5;
   }
   breakdown['Bilingual Skills'] = bilingualPoints;
@@ -303,7 +353,7 @@ function calculateStanislausPoints(algorithm: any, academic: AcademicData, exper
 
   // Language Skills (5 points max)
   let langPoints = 0;
-  if (experience.languageSkills?.language && experience.languageSkills.language !== '') {
+  if (experience.languageSkills?.language && experience.languageSkills.language) {
     langPoints = 5;
   }
   breakdown['Language Skills'] = langPoints;
@@ -377,6 +427,305 @@ function mapCertificationName(cert: string): string {
   };
   
   return mapping[cert] || cert;
+}
+
+// San Marcos Point Calculation (125 points max)
+function calculateSanMarcosPoints(algorithm: any, academic: AcademicData, experience: ExperienceData, breakdown: Record<string, number>): number {
+  let points = 0;
+
+  // Prerequisite GPA (40 points max)
+  let gpaPoints = 0;
+  if (academic.prerequisiteGPA || academic.cumulativeGPA) {
+    const gpa = academic.prerequisiteGPA || academic.cumulativeGPA || 0;
+    gpaPoints = Math.min(gpa * 10, 40); // 4.0 GPA = 40 points
+  }
+  breakdown['Prerequisite GPA'] = gpaPoints;
+  points += gpaPoints;
+
+  // TEAS Score (40 points max)
+  let teasPoints = 0;
+  if (academic.teasScore) {
+    const teasRanges = algorithm.teas.ranges;
+    for (const range of teasRanges) {
+      if (academic.teasScore >= range.min) {
+        teasPoints = range.points;
+        break;
+      }
+    }
+  }
+  breakdown['TEAS Score'] = teasPoints;
+  points += teasPoints;
+
+  // Healthcare Experience (20 points max)
+  let healthPoints = 0;
+  if (experience.workExperience?.months >= 6) {
+    const categories = algorithm.healthcareExperience.categories;
+    experience.healthcareCertifications?.forEach((cert: string) => {
+      if (categories[cert]) {
+        healthPoints = Math.max(healthPoints, categories[cert]);
+      }
+    });
+  }
+  breakdown['Healthcare Experience'] = Math.min(healthPoints, 20);
+  points += breakdown['Healthcare Experience'];
+
+  // Bilingual Skills (10 points max)
+  let bilingualPoints = 0;
+  if (experience.languageSkills?.language && experience.languageSkills.language) {
+    bilingualPoints = 10;
+  }
+  breakdown['Bilingual Skills'] = bilingualPoints;
+  points += bilingualPoints;
+
+  // Military Service (5 points max)
+  let militaryPoints = 0;
+  if (experience.additionalFactors?.militaryService) {
+    militaryPoints = 5;
+  }
+  breakdown['Military Service'] = militaryPoints;
+  points += militaryPoints;
+
+  // First Generation (5 points max)
+  let firstGenPoints = 0;
+  if (experience.additionalFactors?.firstGenerationCollege) {
+    firstGenPoints = 5;
+  }
+  breakdown['First Generation'] = firstGenPoints;
+  points += firstGenPoints;
+
+  // Local Preference (5 points max)
+  let localPoints = 0;
+  if (experience.additionalFactors?.localResident) {
+    localPoints = 5;
+  }
+  breakdown['Local Preference'] = localPoints;
+  points += localPoints;
+
+  return points;
+}
+
+// Fullerton Point Calculation (110 points max)
+function calculateFullertonPoints(algorithm: any, academic: AcademicData, experience: ExperienceData, breakdown: Record<string, number>): number {
+  let points = 0;
+
+  // Prerequisite GPA (50 points max)
+  let gpaPoints = 0;
+  if (academic.prerequisiteGPA || academic.cumulativeGPA) {
+    const gpa = academic.prerequisiteGPA || academic.cumulativeGPA || 0;
+    gpaPoints = Math.min((gpa / 4.0) * 50, 50);
+  }
+  breakdown['Prerequisite GPA'] = gpaPoints;
+  points += gpaPoints;
+
+  // TEAS Score (30 points max)
+  let teasPoints = 0;
+  if (academic.teasScore) {
+    const teasRanges = algorithm.teas.ranges;
+    for (const range of teasRanges) {
+      if (academic.teasScore >= range.min) {
+        teasPoints = range.points;
+        break;
+      }
+    }
+  }
+  breakdown['TEAS Score'] = teasPoints;
+  points += teasPoints;
+
+  // Healthcare Experience (15 points max)
+  let healthPoints = 0;
+  if (experience.workExperience?.months >= 6) {
+    healthPoints = 15;
+  }
+  breakdown['Healthcare Experience'] = healthPoints;
+  points += healthPoints;
+
+  // Bilingual Skills (5 points max)
+  let bilingualPoints = 0;
+  if (experience.languageSkills?.language && experience.languageSkills.language) {
+    bilingualPoints = 5;
+  }
+  breakdown['Bilingual Skills'] = bilingualPoints;
+  points += bilingualPoints;
+
+  // Volunteer Work (5 points max)
+  let volunteerPoints = 0;
+  if (experience.volunteerWork?.hours >= 50) {
+    volunteerPoints = 5;
+  }
+  breakdown['Volunteer Work'] = volunteerPoints;
+  points += volunteerPoints;
+
+  return points;
+}
+
+// San Diego Point Calculation (115 points max)
+function calculateSanDiegoPoints(algorithm: any, academic: AcademicData, experience: ExperienceData, breakdown: Record<string, number>): number {
+  let points = 0;
+
+  // Prerequisite GPA (45 points max)
+  let gpaPoints = 0;
+  if (academic.prerequisiteGPA || academic.cumulativeGPA) {
+    const gpa = academic.prerequisiteGPA || academic.cumulativeGPA || 0;
+    gpaPoints = Math.min((gpa / 4.0) * 45, 45);
+  }
+  breakdown['Prerequisite GPA'] = gpaPoints;
+  points += gpaPoints;
+
+  // TEAS Score (35 points max)
+  let teasPoints = 0;
+  if (academic.teasScore) {
+    const teasRanges = algorithm.teas.ranges;
+    for (const range of teasRanges) {
+      if (academic.teasScore >= range.min) {
+        teasPoints = range.points;
+        break;
+      }
+    }
+  }
+  breakdown['TEAS Score'] = teasPoints;
+  points += teasPoints;
+
+  // Healthcare Experience (20 points max)
+  let healthPoints = 0;
+  if (experience.workExperience?.months >= 6) {
+    healthPoints = 20;
+  }
+  breakdown['Healthcare Experience'] = healthPoints;
+  points += healthPoints;
+
+  // Bilingual Skills (10 points max)
+  let bilingualPoints = 0;
+  if (experience.languageSkills?.language && experience.languageSkills.language) {
+    bilingualPoints = 10;
+  }
+  breakdown['Bilingual Skills'] = bilingualPoints;
+  points += bilingualPoints;
+
+  // Military Service (5 points max)
+  let militaryPoints = 0;
+  if (experience.additionalFactors?.militaryService) {
+    militaryPoints = 5;
+  }
+  breakdown['Military Service'] = militaryPoints;
+  points += militaryPoints;
+
+  return points;
+}
+
+// Sonoma Point Calculation (100 points max)
+function calculateSonomaPoints(algorithm: any, academic: AcademicData, experience: ExperienceData, breakdown: Record<string, number>): number {
+  let points = 0;
+
+  // Prerequisite GPA (40 points max)
+  let gpaPoints = 0;
+  if (academic.prerequisiteGPA || academic.cumulativeGPA) {
+    const gpa = academic.prerequisiteGPA || academic.cumulativeGPA || 0;
+    gpaPoints = Math.min((gpa / 4.0) * 40, 40);
+  }
+  breakdown['Prerequisite GPA'] = gpaPoints;
+  points += gpaPoints;
+
+  // TEAS Score (30 points max)
+  let teasPoints = 0;
+  if (academic.teasScore) {
+    const teasRanges = algorithm.teas.ranges;
+    for (const range of teasRanges) {
+      if (academic.teasScore >= range.min) {
+        teasPoints = range.points;
+        break;
+      }
+    }
+  }
+  breakdown['TEAS Score'] = teasPoints;
+  points += teasPoints;
+
+  // Healthcare Experience (15 points max)
+  let healthPoints = 0;
+  if (experience.workExperience?.months > 0) {
+    healthPoints = 15;
+  }
+  breakdown['Healthcare Experience'] = healthPoints;
+  points += healthPoints;
+
+  // Bilingual Skills (5 points max)
+  let bilingualPoints = 0;
+  if (experience.languageSkills?.language && experience.languageSkills.language) {
+    bilingualPoints = 5;
+  }
+  breakdown['Bilingual Skills'] = bilingualPoints;
+  points += bilingualPoints;
+
+  // Volunteer Work (5 points max)
+  let volunteerPoints = 0;
+  if (experience.volunteerWork?.hours >= 50) {
+    volunteerPoints = 5;
+  }
+  breakdown['Volunteer Work'] = volunteerPoints;
+  points += volunteerPoints;
+
+  // Local Preference (5 points max)
+  let localPoints = 0;
+  if (experience.additionalFactors?.localResident) {
+    localPoints = 5;
+  }
+  breakdown['Local Preference'] = localPoints;
+  points += localPoints;
+
+  return points;
+}
+
+// Long Beach Point Calculation (120 points max)
+function calculateLongBeachPoints(algorithm: any, academic: AcademicData, experience: ExperienceData, breakdown: Record<string, number>): number {
+  let points = 0;
+
+  // Prerequisite GPA (50 points max)
+  let gpaPoints = 0;
+  if (academic.prerequisiteGPA || academic.cumulativeGPA) {
+    const gpa = academic.prerequisiteGPA || academic.cumulativeGPA || 0;
+    gpaPoints = Math.min((gpa / 4.0) * 50, 50);
+  }
+  breakdown['Prerequisite GPA'] = gpaPoints;
+  points += gpaPoints;
+
+  // TEAS Score (35 points max)
+  let teasPoints = 0;
+  if (academic.teasScore) {
+    const teasRanges = algorithm.teas.ranges;
+    for (const range of teasRanges) {
+      if (academic.teasScore >= range.min) {
+        teasPoints = range.points;
+        break;
+      }
+    }
+  }
+  breakdown['TEAS Score'] = teasPoints;
+  points += teasPoints;
+
+  // Healthcare Experience (20 points max)
+  let healthPoints = 0;
+  if (experience.workExperience?.months >= 6) {
+    healthPoints = 20;
+  }
+  breakdown['Healthcare Experience'] = healthPoints;
+  points += healthPoints;
+
+  // Bilingual Skills (10 points max)
+  let bilingualPoints = 0;
+  if (experience.languageSkills?.language && experience.languageSkills.language) {
+    bilingualPoints = 10;
+  }
+  breakdown['Bilingual Skills'] = bilingualPoints;
+  points += bilingualPoints;
+
+  // Military Service (5 points max)
+  let militaryPoints = 0;
+  if (experience.additionalFactors?.militaryService) {
+    militaryPoints = 5;
+  }
+  breakdown['Military Service'] = militaryPoints;
+  points += militaryPoints;
+
+  return points;
 }
 
 function generateRecommendations(school: NursingSchool, totalPoints: number, status: string): string[] {
