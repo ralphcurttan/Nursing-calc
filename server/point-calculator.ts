@@ -121,9 +121,9 @@ function calculateChicoPoints(algorithm: any, academic: AcademicData, experience
   breakdown['Local Preference'] = Math.min(localPoints, 6);
   points += breakdown['Local Preference'];
 
-  // TEAS Score (20 points max)
+  // TEAS Score (20 points max) - Must be within 2 years and meet minimum 80
   let teasPoints = 0;
-  if (academic.teasScore) {
+  if (academic.teasScore && academic.teasScore >= algorithm.teas.minimum) {
     const teasRanges = algorithm.teas.ranges;
     for (const range of teasRanges) {
       if (academic.teasScore >= range.min) {
@@ -146,9 +146,9 @@ function calculateChicoPoints(algorithm: any, academic: AcademicData, experience
   breakdown['Course Grades'] = gradePoints;
   points += gradePoints;
 
-  // Certifications (4 points max)
+  // Healthcare Certifications (4 points max) - Must be active within 5 years
   let certPoints = 0;
-  if (experience.healthcareCertifications) {
+  if (experience.healthcareCertifications && experience.healthcareCertifications.length > 0) {
     const certCategories = algorithm.certifications.categories;
     experience.healthcareCertifications.forEach((cert: string) => {
       const mappedCert = mapCertificationName(cert);
@@ -157,32 +157,36 @@ function calculateChicoPoints(algorithm: any, academic: AcademicData, experience
       }
     });
   }
-  breakdown['Certifications'] = Math.min(certPoints, 4);
-  points += breakdown['Certifications'];
+  breakdown['Healthcare Certifications'] = Math.min(certPoints, 4);
+  points += breakdown['Healthcare Certifications'];
 
-  // Work Experience (4 points max)
+  // Healthcare Work Experience (4 points max) 
+  // Must be 6+ consecutive months within last 5 years with active license/certification
   let workPoints = 0;
-  if (experience.workExperience?.months && experience.workExperience.months >= 6) {
+  if (experience.workExperience?.months && experience.workExperience.months >= 6 && 
+      experience.healthcareCertifications && experience.healthcareCertifications.length > 0) {
     const workCategories = algorithm.workExperience.categories;
-    experience.healthcareCertifications?.forEach((cert: string) => {
+    experience.healthcareCertifications.forEach((cert: string) => {
       const mappedCert = mapCertificationName(cert);
       if (workCategories[mappedCert]) {
         workPoints = Math.max(workPoints, workCategories[mappedCert]);
       }
     });
   }
-  breakdown['Work Experience'] = Math.min(workPoints, 4);
-  points += breakdown['Work Experience'];
+  breakdown['Healthcare Work Experience'] = Math.min(workPoints, 4);
+  points += breakdown['Healthcare Work Experience'];
 
-  // Health Degree (2 points max)
+  // Health-Related Degree (2 points max) - Bachelor's or higher in approved HHS majors
   let degreePoints = 0;
   if (experience.additionalFactors?.healthDegree) {
+    // Approved majors: Biology, Child Development, Communication Sciences, etc.
     degreePoints = 2;
   }
-  breakdown['Health Degree'] = degreePoints;
+  breakdown['Health-Related Degree'] = degreePoints;
   points += degreePoints;
 
-  // Community Service (3 points max)
+  // Community Service/Volunteering (3 points max) 
+  // Must be from established 501c3 OR multicultural/underrepresented experience
   let servicePoints = 0;
   if (experience.volunteerWork?.hours) {
     const serviceRanges = algorithm.communityService.ranges;
@@ -190,7 +194,7 @@ function calculateChicoPoints(algorithm: any, academic: AcademicData, experience
       if (experience.volunteerWork.hours >= range.min) {
         servicePoints = range.points;
         if (experience.volunteerWork.multiculturalService) {
-          servicePoints += range.multiculturalBonus;
+          servicePoints += range.multiculturalBonus || 0;
         }
         break;
       }
@@ -199,16 +203,16 @@ function calculateChicoPoints(algorithm: any, academic: AcademicData, experience
   breakdown['Community Service'] = Math.min(servicePoints, 3);
   points += breakdown['Community Service'];
 
-  // Language Skills (3 points max)
+  // Bilingual Skills (3 points max) - See exceptions on results page
   let langPoints = 0;
   if (experience.languageSkills?.proficiency && experience.languageSkills.proficiency) {
     const levels = algorithm.languageSkills.levels;
     langPoints = levels[experience.languageSkills.proficiency] || 0;
   }
-  breakdown['Language Skills'] = langPoints;
+  breakdown['Bilingual Skills'] = langPoints;
   points += langPoints;
 
-  // Military Service (2 points max)
+  // Military Service (2 points max) - Requires DD-214 with honorable discharge
   let militaryPoints = 0;
   if (experience.additionalFactors?.militaryService) {
     militaryPoints = 2;

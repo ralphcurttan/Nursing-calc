@@ -23,7 +23,7 @@ export class MemStorage implements IStorage {
   }
 
   private initializeSchools() {
-    // CSU Chico - Based on the PDF document
+    // CSU Chico - Enhanced with detailed flowchart PDF data
     const chico: NursingSchool = {
       id: randomUUID(),
       name: "CSU Chico",
@@ -32,10 +32,20 @@ export class MemStorage implements IStorage {
       competitiveRange: "80+ points",
       isActive: true,
       pointAlgorithm: {
-        localPreference: { max: 6, rules: { graduatingLocal: 3, chicoUnits30Plus: 3 } },
+        localPreference: { 
+          max: 6, 
+          details: {
+            chicoArea: 3, // CSU Chico, Chico area, CSU Humboldt, Humboldt area
+            localCommunityCollege: 3, // Butte, Colusa, Del Norte, Glenn, Humboldt, Lassen, Modoc, Northern Mendocino, Plumas, Shasta, Sierra College, Siskiyou, Sutter, Tehama, Western Trinity, Yuba
+            localHighSchool: 3, // Same counties as community college
+            csuHumboldtHighSchool: 3 // Northern Humboldt, Eureka, Ferndale, Fortuna Union, Klamath-Trinity, Southern Humboldt, Fort Bragg, Leggett Valley, Laytonville, Round Valley, Willits, Del Norte, Sunset, Trinity districts
+          }
+        },
         teas: { 
           max: 20, 
           minimum: 80,
+          ageLimit: "2 years", // TEAS shouldn't be older than 2 years
+          grandfatherClause: "3/1/2021", // One additional attempt for tests before 3/1/21
           ranges: [
             { min: 95, points: 20 },
             { min: 94, points: 19 },
@@ -54,10 +64,13 @@ export class MemStorage implements IStorage {
         grades: { 
           max: 48, 
           courses: 12,
-          gradePoints: { A: 4, B: 2, C: 0 }
+          gradePoints: { A: 4, B: 2, C: 0 },
+          transferable: true,
+          apAccepted: true
         },
         certifications: {
           max: 4,
+          activeWithinFiveYears: true,
           categories: {
             homeHealthAide: 1,
             phlebotomist: 1,
@@ -72,7 +85,9 @@ export class MemStorage implements IStorage {
         },
         workExperience: {
           max: 4,
-          minimumMonths: 6,
+          minimumMonths: 6, // Six or more consecutive months
+          lastFiveYears: true, // Within the last five years
+          requiresActiveLicense: true, // With current certification/active license
           categories: {
             homeHealthAide: 1,
             phlebotomist: 1,
@@ -84,9 +99,23 @@ export class MemStorage implements IStorage {
             respiratoryTherapist: 4
           }
         },
-        healthDegree: { max: 2 },
+        healthDegree: { 
+          max: 2,
+          bachelorsOrHigher: true,
+          approvedMajors: [
+            "Biology", "Child Development", "Communication Sciences and Disorders",
+            "Communication Studies", "Exercise Physiology", "Health Services Administration",
+            "Journalism and Public Relations", "Kinesiology", "Microbiology", "Nursing",
+            "Nutrition and Food Science", "Psychology", "Public Health", "Science Education",
+            "Social Science", "Social Work"
+          ]
+        },
         communityService: {
           max: 3,
+          requirements: {
+            established501c3: true, // From established 501c3 non-profit
+            multiculturalService: true // Or multicultural/underrepresented experience outside applicant's own cultural group
+          },
           ranges: [
             { min: 200, points: 2, multiculturalBonus: 1 },
             { min: 100, points: 1, multiculturalBonus: 1 }
@@ -94,15 +123,22 @@ export class MemStorage implements IStorage {
         },
         languageSkills: {
           max: 3,
+          seeExceptions: true, // "See exceptions on Results page"
           levels: { intermediate: 2, fluent: 3 }
         },
-        militaryService: { max: 2, veteranPriority: true }
+        militaryService: { 
+          max: 2, 
+          dd214Required: true, // DD-214 with honorable discharge
+          veteranPriority: true
+        }
       },
       requirements: {
         minimumGPA: 3.0,
         minimumTEAS: 80,
         prerequisitesRequired: 8,
-        scienceRecency: 7
+        scienceRecency: 7,
+        caResidentPriority: true, // CA resident or eligible for in-state tuition are priority
+        teasAgeLimit: 2 // TEAS must be within 2 years
       }
     };
 
